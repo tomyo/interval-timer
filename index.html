@@ -150,7 +150,7 @@
         </div>
         <p id="preset-status" role="status"></p>
         <fieldset data-built-in="planchas">
-          <legend>Planchas</legend>
+          <legend><button class="preset-menu-toggle" type="button"><span>Planchas</span><svg width="18" height="6" viewBox="0 0 18 6" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.8" /><circle cx="9" cy="3" r="1.8" /><circle cx="15" cy="3" r="1.8" /></svg></button></legend>
           <form action="/timer/">
             <div class="info">
               <input-repetitions>
@@ -185,7 +185,7 @@
         </fieldset>
 
         <fieldset data-built-in="piernas">
-          <legend>Piernas</legend>
+          <legend><button class="preset-menu-toggle" type="button"><span>Piernas</span><svg width="18" height="6" viewBox="0 0 18 6" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.8" /><circle cx="9" cy="3" r="1.8" /><circle cx="15" cy="3" r="1.8" /></svg></button></legend>
           <form action="/timer/">
             <div class="info">
               <input-repetitions>
@@ -220,7 +220,7 @@
         </fieldset>
 
         <fieldset data-built-in="gluteos">
-          <legend>Gluteos</legend>
+          <legend><button class="preset-menu-toggle" type="button"><span>Gluteos</span><svg width="18" height="6" viewBox="0 0 18 6" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.8" /><circle cx="9" cy="3" r="1.8" /><circle cx="15" cy="3" r="1.8" /></svg></button></legend>
           <form action="/timer/">
             <div class="info">
               <input-repetitions>
@@ -255,7 +255,7 @@
         </fieldset>
 
         <fieldset data-built-in="reto-de-la-confianza">
-          <legend>Reto de la confianza</legend>
+          <legend><button class="preset-menu-toggle" type="button"><span>Reto de la confianza</span><svg width="18" height="6" viewBox="0 0 18 6" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.8" /><circle cx="9" cy="3" r="1.8" /><circle cx="15" cy="3" r="1.8" /></svg></button></legend>
           <form action="/timer/">
             <div class="info">
               <input-repetitions>
@@ -289,18 +289,9 @@
           </form>
         </fieldset>
         <template id="preset-menu">
-          <div class="preset-menu">
-            <button class="preset-menu-toggle" type="button">
-              <svg width="18" height="6" viewBox="0 0 18 6" fill="currentColor" aria-hidden="true">
-                <circle cx="3" cy="3" r="1.8" />
-                <circle cx="9" cy="3" r="1.8" />
-                <circle cx="15" cy="3" r="1.8" />
-              </svg>
-            </button>
-            <div class="preset-menu-options" popover>
-              <button type="button" class="edit-preset">Edit</button>
-              <button type="button" class="remove-preset">Remove</button>
-            </div>
+          <div class="preset-menu-options" popover>
+            <button type="button" class="edit-preset">Edit</button>
+            <button type="button" class="remove-preset">Remove</button>
           </div>
         </template>
         <dialog id="preset-editor" aria-labelledby="preset-edit-title">
@@ -317,7 +308,7 @@
         </dialog>
         <template id="saved-preset">
           <fieldset>
-            <legend></legend>
+            <legend><button class="preset-menu-toggle" type="button"><span></span><svg width="18" height="6" viewBox="0 0 18 6" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.8" /><circle cx="9" cy="3" r="1.8" /><circle cx="15" cy="3" r="1.8" /></svg></button></legend>
             <form action="/timer/">
               <div class="info"></div>
               <div class="preset-actions">
@@ -395,6 +386,7 @@
           }
 
           legend {
+            width: 100%;
             text-transform: uppercase;
             font-weight: bold;
             overflow-wrap: anywhere;
@@ -444,15 +436,19 @@
         }
 
         .preset-menu-toggle {
-          display: grid;
-          place-items: center;
-          width: 44px;
-          height: 44px;
-          margin-inline-start: -0.5rem;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.5rem;
+          min-height: 44px;
+          padding-inline: 0.25rem;
+          font: inherit;
+          text-transform: inherit;
           color: inherit;
           background: none;
           border: none;
           cursor: pointer;
+          text-align: start;
         }
 
         .preset-menu-toggle:hover,
@@ -522,7 +518,7 @@
 
           footer {
             display: flex;
-            justify-content: end;
+            justify-content: space-around;
             gap: 0.5rem;
 
             button {

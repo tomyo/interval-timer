@@ -2,7 +2,7 @@
 
 A browser-based interval timer for workouts and other timed routines. Use Quickstart to set your own durations and number of sets, or pick a preset. Then press Play on the timer screen. The timer sounds cues as phases change and when the routine finishes.
 
-To keep a routine, select the **+** button next to the Presets title (or **Save preset** below Quickstart's Start) and fill in the preset dialog: name, sets, preparation, work, rest, and cooldown. Each preset's **…** menu opens the same dialog with **Edit** to change those values in place, or **Remove** to delete a saved routine or hide a built-in preset. All of these changes survive reloads in the same browser profile; they are not synced, and clearing this site's browser data restores the built-ins and deletes your saved routines.
+To keep a routine, select the **+** button next to the Presets title (or **Save preset** below Quickstart's Start) and fill in the preset dialog: name, sets, preparation, work, rest, and cooldown. Each preset's title opens its menu, with **Edit** to open the same dialog and change those values in place, or **Remove** — after a confirmation prompt — to delete a saved routine or hide a built-in preset. All of these changes survive reloads in the same browser profile; they are not synced, and clearing this site's browser data restores the built-ins and deletes your saved routines.
 
 ## Run locally
 
@@ -33,7 +33,7 @@ Run `make test` with Node.js 22 or newer. No npm install, browser, or local serv
 3. On a phone, check whether the screen stays awake during playback and whether the timer stays accurate after backgrounding and returning. Record the browser and OS; a screen wake lock does not guarantee background execution.
 4. For offline testing, visit the home page online, then load a routine after the service worker takes control. Go offline and reload the same routine URL. Record what works; the worker caches requests as they are made rather than preloading every route.
 
-For preset changes, create a preset with the **+** dialog using zero preparation and a short work phase. Reload, play it, and verify it starts at work. Edit a saved preset and a built-in preset with **Edit**, changing their names and a duration; the cards should update in place and keep their play buttons working. Then remove an edited built-in, a saved preset, and an untouched built-in, and reload again: all three should stay gone; a fresh browser profile should still show every built-in. Verify that Quickstart **Start** still launches without saving.
+For preset changes, create a preset with the **+** dialog using zero preparation and a short work phase. Reload, play it, and verify it starts at work. Edit a saved preset and a built-in preset with **Edit**, changing their names and a duration; the cards should update in place and keep their play buttons working. Then remove an edited built-in, a saved preset, and an untouched built-in, accepting each removal's confirmation prompt, and reload again: all three should stay gone; a fresh browser profile should still show every built-in. Verify that Quickstart **Start** still launches without saving.
 
 If edits appear stale locally, try bypassing the service worker in browser developer tools, or unregister it and clear the site's cache.
 

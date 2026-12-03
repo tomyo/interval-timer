@@ -28,9 +28,8 @@ const store = createPresetStore({
 
 function addMenu(card, id, builtIn) {
   const name = card.querySelector("legend").textContent;
-  const menu = menuTemplate.content.firstElementChild.cloneNode(true);
-  const toggle = menu.querySelector(".preset-menu-toggle");
-  const options = menu.querySelector(".preset-menu-options");
+  const options = menuTemplate.content.firstElementChild.cloneNode(true);
+  const toggle = card.querySelector(".preset-menu-toggle");
   options.id = `preset-options-${++menuNumber}`;
   toggle.setAttribute("popovertarget", options.id);
   toggle.setAttribute("aria-label", `Options for ${name}`);
@@ -39,12 +38,13 @@ function addMenu(card, id, builtIn) {
     toggle.setAttribute("aria-expanded", String(event.newState === "open"));
   });
   card.querySelector(".preset-play").setAttribute("aria-label", `Play ${name}`);
-  menu.querySelector(".edit-preset").addEventListener("click", () => {
+  options.querySelector(".edit-preset").addEventListener("click", () => {
     options.hidePopover();
     toggle.focus();
     openEditor({ card, id, builtIn });
   });
-  menu.querySelector(".remove-preset").addEventListener("click", () => {
+  options.querySelector(".remove-preset").addEventListener("click", () => {
+    if (!confirm(`Remove ${name}?`)) return;
     try {
       if (builtIn) store.hideBuiltIn(builtIn);
       else store.removeSaved(id);
@@ -58,7 +58,7 @@ function addMenu(card, id, builtIn) {
     heading.focus();
     status.textContent = `Removed ${name}.`;
   });
-  card.append(menu);
+  card.append(options);
 }
 
 function renderSettings(info, settings) {
@@ -90,7 +90,7 @@ function renderSettings(info, settings) {
 function presetCard(preset, builtIn) {
   const card = template.content.firstElementChild.cloneNode(true);
   if (builtIn) card.dataset.builtIn = builtIn;
-  card.querySelector("legend").textContent = preset.name;
+  card.querySelector("legend span").textContent = preset.name;
   renderSettings(card.querySelector(".info"), preset.settings);
   addMenu(card, preset.id, builtIn);
   return card;
