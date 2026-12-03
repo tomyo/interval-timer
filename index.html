@@ -130,12 +130,19 @@
         </input-duration>
         <footer>
           <button type="submit">⚡ START</button>
-          <label for="preset-name">Preset name</label>
-          <input id="preset-name" type="text" maxlength="80" />
           <button id="save-preset" type="button">💾 SAVE</button>
         </footer>
       </form>
       <section id="presets">
+        <svg class="preset-icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <symbol id="preset-play-icon" viewBox="0 0 24 24" stroke="currentColor" fill="none">
+            <path
+              d="M16.6582 9.28638C18.098 10.1862 18.8178 10.6361 19.0647 11.2122C19.2803 11.7152 19.2803 12.2847 19.0647 12.7878C18.8178 13.3638 18.098 13.8137 16.6582 14.7136L9.896 18.94C8.29805 19.9387 7.49907 20.4381 6.83973 20.385C6.26501 20.3388 5.73818 20.0469 5.3944 19.584C5 19.053 5 18.1108 5 16.2264V7.77357C5 5.88919 5 4.94701 5.3944 4.41598C5.73818 3.9531 6.26501 3.66111 6.83973 3.6149C7.49907 3.5619 8.29805 4.06126 9.896 5.05998L16.6582 9.28638Z"
+              stroke-width="1"
+              stroke-linejoin="round"
+            />
+          </symbol>
+        </svg>
         <h2 tabindex="-1">Presets</h2>
         <p id="preset-status" role="status"></p>
         <fieldset data-built-in="planchas">
@@ -165,22 +172,11 @@
                 <input value="20" name="rest-seconds" type="number" min="0" />
               </input-duration>
             </div>
-            <button>
-              <svg
-                width="50px"
-                height="50px"
-                stroke="currentColor"
-                fill="transparent"
-                viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M16.6582 9.28638C18.098 10.1862 18.8178 10.6361 19.0647 11.2122C19.2803 11.7152 19.2803 12.2847 19.0647 12.7878C18.8178 13.3638 18.098 13.8137 16.6582 14.7136L9.896 18.94C8.29805 19.9387 7.49907 20.4381 6.83973 20.385C6.26501 20.3388 5.73818 20.0469 5.3944 19.584C5 19.053 5 18.1108 5 16.2264V7.77357C5 5.88919 5 4.94701 5.3944 4.41598C5.73818 3.9531 6.26501 3.66111 6.83973 3.6149C7.49907 3.5619 8.29805 4.06126 9.896 5.05998L16.6582 9.28638Z"
-                  stroke-width="1"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </button>
+            <div class="preset-actions">
+              <button class="preset-play" aria-label="Play preset">
+                <svg width="48" height="48" aria-hidden="true"><use href="#preset-play-icon" /></svg>
+              </button>
+            </div>
           </form>
         </fieldset>
 
@@ -211,22 +207,11 @@
                 <input value="00" name="rest-seconds" type="number" min="0" />
               </input-duration>
             </div>
-            <button>
-              <svg
-                width="50px"
-                height="50px"
-                stroke="currentColor"
-                fill="transparent"
-                viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M16.6582 9.28638C18.098 10.1862 18.8178 10.6361 19.0647 11.2122C19.2803 11.7152 19.2803 12.2847 19.0647 12.7878C18.8178 13.3638 18.098 13.8137 16.6582 14.7136L9.896 18.94C8.29805 19.9387 7.49907 20.4381 6.83973 20.385C6.26501 20.3388 5.73818 20.0469 5.3944 19.584C5 19.053 5 18.1108 5 16.2264V7.77357C5 5.88919 5 4.94701 5.3944 4.41598C5.73818 3.9531 6.26501 3.66111 6.83973 3.6149C7.49907 3.5619 8.29805 4.06126 9.896 5.05998L16.6582 9.28638Z"
-                  stroke-width="1"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </button>
+            <div class="preset-actions">
+              <button class="preset-play" aria-label="Play preset">
+                <svg width="48" height="48" aria-hidden="true"><use href="#preset-play-icon" /></svg>
+              </button>
+            </div>
           </form>
         </fieldset>
 
@@ -257,22 +242,11 @@
                 <input value="00" name="rest-seconds" type="number" min="0" />
               </input-duration>
             </div>
-            <button>
-              <svg
-                width="50px"
-                height="50px"
-                stroke="currentColor"
-                fill="transparent"
-                viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M16.6582 9.28638C18.098 10.1862 18.8178 10.6361 19.0647 11.2122C19.2803 11.7152 19.2803 12.2847 19.0647 12.7878C18.8178 13.3638 18.098 13.8137 16.6582 14.7136L9.896 18.94C8.29805 19.9387 7.49907 20.4381 6.83973 20.385C6.26501 20.3388 5.73818 20.0469 5.3944 19.584C5 19.053 5 18.1108 5 16.2264V7.77357C5 5.88919 5 4.94701 5.3944 4.41598C5.73818 3.9531 6.26501 3.66111 6.83973 3.6149C7.49907 3.5619 8.29805 4.06126 9.896 5.05998L16.6582 9.28638Z"
-                  stroke-width="1"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </button>
+            <div class="preset-actions">
+              <button class="preset-play" aria-label="Play preset">
+                <svg width="48" height="48" aria-hidden="true"><use href="#preset-play-icon" /></svg>
+              </button>
+            </div>
           </form>
         </fieldset>
 
@@ -303,29 +277,24 @@
                 <input value="00" name="cooldown-seconds" type="number" min="0" />
               </input-duration>
             </div>
-            <button>
-              <svg
-                width="50px"
-                height="50px"
-                stroke="currentColor"
-                fill="transparent"
-                viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M16.6582 9.28638C18.098 10.1862 18.8178 10.6361 19.0647 11.2122C19.2803 11.7152 19.2803 12.2847 19.0647 12.7878C18.8178 13.3638 18.098 13.8137 16.6582 14.7136L9.896 18.94C8.29805 19.9387 7.49907 20.4381 6.83973 20.385C6.26501 20.3388 5.73818 20.0469 5.3944 19.584C5 19.053 5 18.1108 5 16.2264V7.77357C5 5.88919 5 4.94701 5.3944 4.41598C5.73818 3.9531 6.26501 3.66111 6.83973 3.6149C7.49907 3.5619 8.29805 4.06126 9.896 5.05998L16.6582 9.28638Z"
-                  stroke-width="1"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </button>
+            <div class="preset-actions">
+              <button class="preset-play" aria-label="Play preset">
+                <svg width="48" height="48" aria-hidden="true"><use href="#preset-play-icon" /></svg>
+              </button>
+            </div>
           </form>
         </fieldset>
         <template id="saved-preset">
           <fieldset>
             <legend></legend>
-            <p class="preset-summary"></p>
-            <a>Play</a>
+            <form action="/timer/">
+              <div class="info"></div>
+              <div class="preset-actions">
+                <button class="preset-play" aria-label="Play preset">
+                  <svg width="48" height="48" aria-hidden="true"><use href="#preset-play-icon" /></svg>
+                </button>
+              </div>
+            </form>
           </fieldset>
         </template>
       </section>
@@ -356,19 +325,17 @@
           margin: 0;
         }
 
+        .preset-icons {
+          position: absolute;
+          width: 0;
+          height: 0;
+        }
+
         #preset-status {
           margin: 0;
           &:empty {
             position: absolute;
           }
-        }
-
-        .preset-summary {
-          margin: 0.25rem 0;
-        }
-
-        .remove-preset {
-          margin-inline-start: 0.75rem;
         }
 
         fieldset {
@@ -386,26 +353,18 @@
           }
           form {
             display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
 
-            > :first-child {
-              flex: 1;
-            }
-
-            > :last-child {
-              flex: 0;
-            }
-
-            .info > * {
+            .info > :not([hidden]) {
               display: flex;
               align-items: center;
-
-              label {
-                min-width: 11ch;
-              }
             }
 
-            label {
-              width: 6ch;
+            label,
+            .preset-label {
+              min-width: 11ch;
               text-align: start;
             }
             input {
@@ -414,14 +373,28 @@
               font: inherit;
             }
 
+            .preset-actions {
+              display: grid;
+              justify-items: center;
+            }
+
             button {
-              align-content: center;
-              width: 100%;
+              color: inherit;
               background: none;
               border: none;
               cursor: pointer;
-              padding-inline: 1rem;
-              text-align: end;
+              min-height: 44px;
+            }
+
+            .preset-play {
+              display: grid;
+              place-items: center;
+              padding: 0;
+            }
+
+            .remove-preset {
+              text-decoration: underline;
+              text-underline-offset: 0.2em;
             }
           }
         }
@@ -459,21 +432,30 @@
           }
         }
 
+        footer {
+          display: flex;
+          gap: 0.75rem;
+          margin: 1.25rem 10% 0;
+        }
+
         footer button {
-          display: block;
-          background-color: #3498db;
+          flex: 1;
+          min-height: 44px;
+          background-color: #546f7a;
           border: none;
           color: white;
           padding: 10px 20px;
           text-align: center;
           text-decoration: none;
           font-size: 16px;
-          margin: 2rem;
           cursor: pointer;
           border-radius: 5px;
-          width: 80%;
-          background-color: #546f7a;
-          margin-inline: auto;
+        }
+
+        #save-preset {
+          background-color: transparent;
+          border: 1px solid currentColor;
+          color: inherit;
         }
       }
     </style>

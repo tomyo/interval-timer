@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { PRESETS_KEY, createPresetStore, presetURL } from "../lib/presets.mjs";
+import { PRESETS_KEY, createPresetStore } from "../lib/presets.mjs";
 
 function memoryStorage() {
   const values = new Map();
@@ -23,7 +23,7 @@ const settings = {
 };
 const fields = () => new Map(Object.entries(settings).map(([key, value]) => [key, String(value)]));
 
-test("saving snapshots all Quickstart fields and preserves zeros in the launch URL", () => {
+test("saving snapshots all Quickstart fields, including explicit zeros", () => {
   const storage = memoryStorage();
   const input = fields();
   const preset = createPresetStore(storage).save("  Intervals  ", input);
@@ -31,9 +31,6 @@ test("saving snapshots all Quickstart fields and preserves zeros in the launch U
 
   const { saved } = createPresetStore(storage).load();
   assert.deepEqual(saved, [{ id: preset.id, name: "Intervals", settings }]);
-  const url = new URL(presetURL(saved[0]), "http://localhost");
-  assert.equal(url.pathname, "/timer/");
-  assert.deepEqual(Object.fromEntries(url.searchParams), Object.fromEntries(fields()));
 });
 
 test("removing a saved preset identifies it by ID even when names match", () => {

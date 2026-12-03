@@ -1,8 +1,7 @@
 import { activities } from "/lib/timer-phases.mjs";
-import { createPresetStore, presetURL } from "/lib/presets.mjs";
+import { createPresetStore } from "/lib/presets.mjs";
 
 const quickstart = document.querySelector("#quickstart");
-const nameInput = document.querySelector("#preset-name");
 const presets = document.querySelector("#presets");
 const heading = presets.querySelector("h2");
 const status = document.querySelector("#preset-status");
@@ -36,28 +35,45 @@ function addRemoveButton(card, name, remove) {
     heading.focus();
     status.textContent = `Removed ${name}.`;
   });
-  card.append(button);
+  card.querySelector(".preset-actions").append(button);
 }
 
 /** @param {import("/lib/presets.mjs").Preset} preset */
 function showPreset(preset) {
   const card = template.content.firstElementChild.cloneNode(true);
   card.querySelector("legend").textContent = preset.name;
-  const durations = activities.map((activity) => {
-    const minutes = preset.settings[`${activity}-minutes`];
-    const seconds = preset.settings[`${activity}-seconds`];
-    return `${activity} ${minutes}m ${seconds}s`;
-  });
-  card.querySelector(".preset-summary").textContent = [`Sets: ${preset.settings.sets}`, ...durations].join(" | ");
-  const play = card.querySelector("a");
-  play.href = presetURL(preset);
-  play.setAttribute("aria-label", `Play ${preset.name}`);
+  const info = card.querySelector(".info");
+  for (const activity of ["sets", ...activities]) {
+    const row = document.createElement("div");
+    const label = document.createElement("span");
+    label.className = "preset-label";
+    label.textContent = activity.toUpperCase();
+    row.append(label);
+
+    const fields = activity == "sets" ? ["sets"] : [`${activity}-minutes`, `${activity}-seconds`];
+    row.hidden = activity == "preparation" ||
+      (activity == "cooldown" && fields.every((key) => !preset.settings[key]));
+    fields.forEach((key, index) => {
+      if (index) row.append(":");
+      const input = document.createElement("input");
+      input.type = "number";
+      input.name = key;
+      input.min = activity == "sets" ? "1" : "0";
+      input.required = true;
+      input.value = String(preset.settings[key]).padStart(activity == "sets" ? 1 : 2, "0");
+      input.setAttribute("aria-label", key.replace("-", " "));
+      row.append(input);
+    });
+    info.append(row);
+  }
+  card.querySelector(".preset-play").setAttribute("aria-label", `Play ${preset.name}`);
   addRemoveButton(card, preset.name, () => store.removeSaved(preset.id));
   presets.append(card);
 }
 
 for (const card of presets.querySelectorAll("[data-built-in]")) {
   const name = card.querySelector("legend").textContent;
+  card.querySelector(".preset-play").setAttribute("aria-label", `Play ${name}`);
   addRemoveButton(card, name, () => store.hideBuiltIn(card.dataset.builtIn));
 }
 
@@ -71,28 +87,16 @@ try {
   status.textContent = "Could not load saved presets. Quickstart and built-in presets are still available.";
 }
 
-nameInput.addEventListener("input", () => nameInput.setCustomValidity(""));
-// Enter in the name field should save, not submit Quickstart.
-nameInput.addEventListener("keydown", (event) => {
-  if (event.key != "Enter" || event.isComposing) return;
-  event.preventDefault();
-  savePreset();
-});
-
 document.querySelector("#save-preset").addEventListener("click", savePreset);
 
 function savePreset() {
-  if (!nameInput.value.trim()) {
-    nameInput.setCustomValidity("Enter a name for the preset.");
-    nameInput.reportValidity();
-    nameInput.setCustomValidity("");
-    return;
-  }
   if (!quickstart.reportValidity()) return;
+  const name = window.prompt("Name this preset:");
+  if (name === null) return;
 
   let preset;
   try {
-    preset = store.save(nameInput.value, new FormData(quickstart));
+    preset = store.save(name, new FormData(quickstart));
   } catch (error) {
     status.textContent = error instanceof RangeError
       ? error.message
@@ -100,6 +104,5 @@ function savePreset() {
     return;
   }
   showPreset(preset);
-  nameInput.value = "";
   status.textContent = `Saved ${preset.name}.`;
 }

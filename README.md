@@ -2,7 +2,7 @@
 
 A browser-based interval timer for workouts and other timed routines. Use Quickstart to set your own durations and number of sets, or pick a preset. Then press Play on the timer screen. The timer sounds cues as phases change and when the routine finishes.
 
-To keep a routine, enter a preset name in Quickstart and select **Save**. It appears under Presets without starting the timer. **Remove** deletes a saved routine or hides a built-in preset. Both changes survive reloads in the same browser profile; they are not synced, and clearing this site's browser data restores the built-ins and deletes your saved routines.
+To keep a routine, select **Save** in Quickstart and enter a name when prompted. It appears under Presets without starting the timer. **Remove** deletes a saved routine or hides a built-in preset. Both changes survive reloads in the same browser profile; they are not synced, and clearing this site's browser data restores the built-ins and deletes your saved routines.
 
 ## Run locally
 
@@ -24,7 +24,7 @@ A routine can start with preparation, repeats work with rest between sets, and e
 
 ## Automated tests
 
-Run `make test` with Node.js 22 or newer. No npm install, browser, or local server is required. The tests check preset persistence and launch URLs. They also drive playback one second at a time to check phase order, countdown boundaries, set counts, playback controls, and sound requests. They do not check DOM wiring, actual audio output, or browser and device behavior; use the smoke test for those.
+Run `make test` with Node.js 22 or newer. No npm install, browser, or local server is required. The tests check preset persistence; the browser smoke test checks launching a saved timer. They also drive playback one second at a time to check phase order, countdown boundaries, set counts, playback controls, and sound requests. They do not check DOM wiring, actual audio output, or browser and device behavior; use the smoke test for those.
 
 ## Browser smoke test
 
