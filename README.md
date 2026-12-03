@@ -16,9 +16,13 @@ Open <http://localhost:8000/>. There is no build step, package install, or backe
 
 - [`index.html`](index.html) contains the Quickstart form and presets. Both send the routine to `/timer/` as URL query parameters, so you can bookmark or share a configured routine. The URL does not store playback progress.
 - [`timer/index.html`](timer/index.html) reads `sets` and the `<phase>-minutes` / `<phase>-seconds` parameters into the timer's inputs via [`lib/fillInputsFromURLParams.js`](lib/fillInputsFromURLParams.js). Omitted parameters keep the defaults in the timer page.
-- [`components/interval-timer.js`](components/interval-timer.js) sequences the phases, runs the countdown, and plays audio. [`components/interval-timer-controls.js`](components/interval-timer-controls.js) handles playback controls and requests a screen wake lock when supported.
+- [`lib/timer-phases.mjs`](lib/timer-phases.mjs) defines the phase order. [`lib/timer-playback.mjs`](lib/timer-playback.mjs) tracks the countdown, sets, and sound cues without depending on the browser. [`components/interval-timer.js`](components/interval-timer.js) schedules ticks, renders the timer, and plays the cues. [`components/interval-timer-controls.js`](components/interval-timer-controls.js) handles playback controls and requests a screen wake lock when supported.
 
-A routine starts with preparation, repeats work with rest between sets, and ends with an optional cooldown. There is no rest after the final work phase. Zero-duration phases are meant to be skipped, but **keep preparation above zero for now**: the current sequence does not start if preparation is omitted by setting its duration to zero.
+A routine can start with preparation, repeats work with rest between sets, and ends with an optional cooldown. There is no rest after the final work phase. Zero-duration phases are skipped, so setting preparation to zero can start a routine directly at work.
+
+## Automated tests
+
+Run `make test` with Node.js 22 or newer. No npm install, browser, or local server is required. The tests drive playback one second at a time and check phase order, countdown boundaries, set counts, playback controls, and sound requests. They do not check DOM wiring, actual audio output, or browser and device behavior; use the smoke test for those.
 
 ## Browser smoke test
 

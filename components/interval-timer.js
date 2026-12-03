@@ -1,4 +1,7 @@
-let intervalId, activities, currentActivity, audioContext;
+import { activities } from "/lib/timer-phases.mjs";
+import { TimerPlayback } from "/lib/timer-playback.mjs";
+
+let audioContext;
 
 /**
  * Custom element for an interval timer
@@ -11,6 +14,8 @@ let intervalId, activities, currentActivity, audioContext;
 customElements.define(
   "interval-timer",
   class extends HTMLElement {
+    intervalId = null;
+
     constructor() {
       super();
 
@@ -19,166 +24,69 @@ customElements.define(
       this.seconds = this.querySelector("[slot=seconds]");
       this.activity = this.querySelector("[slot=activity]");
       this.sets = this.querySelector("input[name=sets]");
-      this.startedAt = null;
     }
 
     setUpIntervalTimer() {
-      this.set.textContent = this.sets.value;
-      activities = this.activitiesGenerator({ sets: this.sets.value });
-      this.setCurrentActivity(activities.next().value);
-      this.setAttribute("state", "ready");
+      /** @type {import("/lib/timer-phases.mjs").Durations} */
+      const durations = {};
+      for (const activity of activities) {
+        const minutes = this.querySelector(`[name=${activity}-minutes]`).valueAsNumber;
+        const seconds = this.querySelector(`[name=${activity}-seconds]`).valueAsNumber;
+        durations[activity] = Math.max(0, Math.trunc(minutes || 0) * 60 + Math.trunc(seconds || 0));
+      }
+      this.playback = new TimerPlayback(this.sets.valueAsNumber, durations);
+      this.render();
     }
 
     startIntervalTimer() {
-      if (intervalId) return console.warn("Timer already running");
-      if (!activities) this.setUpIntervalTimer();
-
-      playBeep({ length: 0.5 });
-      intervalId = setInterval(this.tick, 1000);
-      this.setAttribute("state", "running");
-
-      this.startedAt = new Date();
+      if (!this.playback) this.setUpIntervalTimer();
+      const cue = this.playback.play();
+      if (cue) {
+        playBeep(cue);
+        this.intervalId = setInterval(this.tick, 1000);
+      }
+      this.render();
     }
 
     pauseIntervalTimer() {
-      if (!intervalId) return console.warn("Timer not running");
-      intervalId = clearInterval(intervalId);
-      this.setAttribute("state", "paused");
-    }
-
-    setCurrentActivity(activity) {
-      const beepOptions = {};
-      if (activity) this.setAttribute("activity", activity);
-      else this.removeAttribute("activity", activity);
-      let activityText = activity;
-      currentActivity = activity;
-
-      if (!currentActivity) return this.finish();
-
-      switch (currentActivity) {
-        case "preparation":
-          activityText = "prepare"; // "Preparation" is too long
-          break;
-        case "work":
-          beepOptions.times = 2;
-          break;
-      }
-
-      if (this.getAttribute("state") == "running") playBeep(beepOptions);
-
-      this.minutes.textContent = this.querySelector(`[name=${currentActivity}-minutes]`).value;
-      this.seconds.textContent = this.querySelector(`[name=${currentActivity}-seconds]`).value;
-      this.activity.textContent = activityText;
+      this.playback.pause();
+      this.render();
     }
 
     doNextActivity() {
-      this.set.removeAttribute("hidden");
-
-      const aSetWasDone =
-        currentActivity == "rest" ||
-        (!this.getAvailableActivities().includes("rest") && currentActivity == "work");
-      if (aSetWasDone) {
-        // We have completed a set
-        this.set.textContent -= 1;
-      }
-      this.setCurrentActivity(activities.next().value);
+      const cue = this.playback.next();
+      this.render();
+      if (cue) playBeep(cue);
     }
 
-    finish() {
-      if (this.getAttribute("state") == "finished") return console.warn("Timer already finished");
-      if (intervalId) this.pauseIntervalTimer();
-      playBeep({ times: 3 });
-      this.setAttribute("state", "finished");
-      this.activity.textContent = "finished";
-      activities = null;
-    }
-
-    /**
-     * Get the activities that have a duration set.
-     * For each activity, children inputs are expected with the names
-     *  `${activity}-minutes` and `${activity}-seconds`
-     *
-     * @returns {string[]} The list of activities available to do
-     */
-    getAvailableActivities() {
-      const allActivities = ["preparation", "work", "rest", "cooldown"];
-      return allActivities.filter((activity) => {
-        const m = this.querySelector(`[name=${activity}-minutes]`);
-        const s = this.querySelector(`[name=${activity}-seconds]`);
-        return m?.value > 0 || s?.value > 0;
-      });
-    }
-
-    /**
-     *
-     * @param {Object} options
-     * @param {string} options.startAt - The activity to start at
-     * @param {number} options.sets - The number of sets to do (> 0)
-     * @returns {Generator<string>}
-     */
-    *activitiesGenerator({ startAt = "preparation", sets = 1 } = {}) {
-      let started = false;
-      let currentSet = sets;
-
-      while (currentSet > 0) {
-        for (const activity of this.getAvailableActivities()) {
-          if (!started) {
-            // Skip until we find activity to start at
-            if (activity != startAt) continue;
-            started = true;
-          }
-
-          if (activity == "preparation") {
-            // Skip preparation after the first set
-            if (currentSet != sets) continue;
-          }
-          if (activity == "cooldown") {
-            // Skip cooldown until the last set
-            if (currentSet > 1) continue;
-          }
-          if (activity == "rest") {
-            // Skip rest on the last set
-            if (currentSet == 1) continue;
-          }
-
-          yield activity;
-        }
-        currentSet--;
-      }
-    }
-
-    /**
-     * Tick the timer one second.
-     * If the time is up, move to the next activity.
-     * @returns {void}
-     */
     tick = () => {
-      playBeep({ volume: 0.0001, length: 0.0001 }); // Hack to avoid page to be suspended while ticking
-
-      // A second has passed
-      let m = Number(this.minutes.textContent);
-      let s = Number(this.seconds.textContent);
-
-      // Update display
-      if (s == 0) {
-        m = m - 1;
-        s = 59;
-      } else {
-        s = s - 1;
-      }
-      this.seconds.textContent = s.toString().padStart(2, "0");
-      this.minutes.textContent = m.toString().padStart(2, "0");
-
-      if (m == 0 && s == 0) {
-        // Time is up
-        return this.doNextActivity();
-      }
-
-      if (m == 0 && s < 4) {
-        // Last 3 seconds
-        playBeep({ length: 0.1 });
-      }
+      // Near-silent tone intended to help keep the page from being suspended.
+      playBeep({ volume: 0.0001, length: 0.0001 });
+      const cue = this.playback.tick();
+      this.render();
+      if (cue) playBeep(cue);
     };
+
+    disconnectedCallback() {
+      if (this.playback?.state == "running") this.pauseIntervalTimer();
+    }
+
+    render() {
+      const { activity, state, secondsRemaining, setsRemaining, showSets } = this.playback;
+      if (state != "running" && this.intervalId !== null) {
+        clearInterval(this.intervalId);
+        this.intervalId = null;
+      }
+
+      this.setAttribute("state", state);
+      if (activity) this.setAttribute("activity", activity);
+      else this.removeAttribute("activity");
+      this.activity.textContent = activity == "preparation" ? "prepare" : activity ?? "finished";
+      this.set.textContent = setsRemaining;
+      this.set.toggleAttribute("hidden", !showSets);
+      this.minutes.textContent = String(Math.floor(secondsRemaining / 60)).padStart(2, "0");
+      this.seconds.textContent = String(secondsRemaining % 60).padStart(2, "0");
+    }
   }
 );
 
@@ -232,10 +140,4 @@ function playBeep({ volume = 0.4, length = 0.2, times = 1 } = {}) {
   };
 
   return audioContext;
-}
-
-function assert(condition, message) {
-  if (!condition) {
-    throw new Error(message || "Assertion failed");
-  }
 }
