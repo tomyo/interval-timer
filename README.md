@@ -1,3 +1,34 @@
 # Interval Timer
 
-Simple and easy to use all purposes interval timer webapp.
+A browser-based interval timer for workouts and other timed routines. Use Quickstart to set your own durations and number of sets, or pick a preset. Then press Play on the timer screen. The timer sounds cues as phases change and when the routine finishes.
+
+## Run locally
+
+From the repository root, run `make dev` or start the server directly with Python 3:
+
+```sh
+python3 -m http.server 8000
+```
+
+Open <http://localhost:8000/>. There is no build step, package install, or backend. Serve the project over HTTP rather than opening `index.html` as a file.
+
+## How it works
+
+- [`index.html`](index.html) contains the Quickstart form and presets. Both send the routine to `/timer/` as URL query parameters, so you can bookmark or share a configured routine. The URL does not store playback progress.
+- [`timer/index.html`](timer/index.html) reads `sets` and the `<phase>-minutes` / `<phase>-seconds` parameters into the timer's inputs via [`lib/fillInputsFromURLParams.js`](lib/fillInputsFromURLParams.js). Omitted parameters keep the defaults in the timer page.
+- [`components/interval-timer.js`](components/interval-timer.js) sequences the phases, runs the countdown, and plays audio. [`components/interval-timer-controls.js`](components/interval-timer-controls.js) handles playback controls and requests a screen wake lock when supported.
+
+A routine starts with preparation, repeats work with rest between sets, and ends with an optional cooldown. There is no rest after the final work phase. Zero-duration phases are meant to be skipped, but **keep preparation above zero for now**: the current sequence does not start if preparation is omitted by setting its duration to zero.
+
+## Browser smoke test
+
+1. In Quickstart, enter two sets with 3 seconds each of preparation, work, rest, and cooldown (set all minute fields to zero). Start the routine and press Play. Check the phase order: prepare, work, rest, work, cooldown, finished. Listen for transition and finish cues.
+2. Replay the routine. Check that pause holds the countdown, play resumes it, and Next advances one phase. Open one preset and verify its durations were carried over.
+3. On a phone, check whether the screen stays awake during playback and whether the timer stays accurate after backgrounding and returning. Record the browser and OS; a screen wake lock does not guarantee background execution.
+4. For offline testing, visit the home page online, then load a routine after the service worker takes control. Go offline and reload the same routine URL. Record what works; the worker caches requests as they are made rather than preloading every route.
+
+If edits appear stale locally, try bypassing the service worker in browser developer tools, or unregister it and clear the site's cache.
+
+## Hosting
+
+Serve the files at the site root: routes, assets, and service worker registration use root-relative paths. Use HTTPS in production for service worker and wake lock support; `localhost` works for local development. [`manifest.json`](manifest.json) points to `timer.trasla.com.ar`; review its URL fields before deploying to a different domain. The production release and rollback process is not documented in this repository.
