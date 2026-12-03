@@ -1,11 +1,24 @@
 import { activities } from "/lib/timer-phases.mjs";
-import { createPresetStore } from "/lib/presets.mjs";
+import { builtInPresetId, createPresetStore } from "/lib/presets.mjs";
 
-const quickstart = document.querySelector("#quickstart");
+const fieldsTemplate = document.querySelector("#timer-fields");
+for (const fields of document.querySelectorAll(".timer-fields")) {
+  fields.append(document.importNode(fieldsTemplate.content, true));
+}
+
 const presets = document.querySelector("#presets");
 const heading = presets.querySelector("h2");
 const status = document.querySelector("#preset-status");
 const template = document.querySelector("#saved-preset");
+const menuTemplate = document.querySelector("#preset-menu");
+const editor = document.querySelector("#preset-editor");
+const editForm = editor.querySelector("form");
+const editTitle = editor.querySelector("h3");
+const editSubmit = editForm.querySelector("button[type=submit]");
+const editError = editor.querySelector(".preset-edit-error");
+const presetName = editForm.elements.namedItem("preset-name");
+let activeEdit;
+let menuNumber = 0;
 
 // Access localStorage inside each operation: even the getter can be blocked.
 const store = createPresetStore({
@@ -13,21 +26,31 @@ const store = createPresetStore({
   setItem: (key, value) => localStorage.setItem(key, value),
 });
 
-/**
- * @param {HTMLFieldSetElement} card
- * @param {string} name
- * @param {() => void} remove
- */
-function addRemoveButton(card, name, remove) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "remove-preset";
-  button.textContent = "Remove";
-  button.setAttribute("aria-label", `Remove ${name}`);
-  button.addEventListener("click", () => {
+function addMenu(card, id, builtIn) {
+  const name = card.querySelector("legend").textContent;
+  const menu = menuTemplate.content.firstElementChild.cloneNode(true);
+  const toggle = menu.querySelector(".preset-menu-toggle");
+  const options = menu.querySelector(".preset-menu-options");
+  options.id = `preset-options-${++menuNumber}`;
+  toggle.setAttribute("popovertarget", options.id);
+  toggle.setAttribute("aria-label", `Options for ${name}`);
+  toggle.setAttribute("aria-expanded", "false");
+  options.addEventListener("toggle", (event) => {
+    toggle.setAttribute("aria-expanded", String(event.newState === "open"));
+  });
+  card.querySelector(".preset-play").setAttribute("aria-label", `Play ${name}`);
+  menu.querySelector(".edit-preset").addEventListener("click", () => {
+    options.hidePopover();
+    toggle.focus();
+    openEditor({ card, id, builtIn });
+  });
+  menu.querySelector(".remove-preset").addEventListener("click", () => {
     try {
-      remove();
+      if (builtIn) store.hideBuiltIn(builtIn);
+      else store.removeSaved(id);
     } catch {
+      options.hidePopover();
+      toggle.focus();
       status.textContent = "Could not remove the preset. Browser storage may be unavailable.";
       return;
     }
@@ -35,14 +58,10 @@ function addRemoveButton(card, name, remove) {
     heading.focus();
     status.textContent = `Removed ${name}.`;
   });
-  card.querySelector(".preset-actions").append(button);
+  card.append(menu);
 }
 
-/** @param {import("/lib/presets.mjs").Preset} preset */
-function showPreset(preset) {
-  const card = template.content.firstElementChild.cloneNode(true);
-  card.querySelector("legend").textContent = preset.name;
-  const info = card.querySelector(".info");
+function renderSettings(info, settings) {
   for (const activity of ["sets", ...activities]) {
     const row = document.createElement("div");
     const label = document.createElement("span");
@@ -52,57 +71,91 @@ function showPreset(preset) {
 
     const fields = activity == "sets" ? ["sets"] : [`${activity}-minutes`, `${activity}-seconds`];
     row.hidden = activity == "preparation" ||
-      (activity == "cooldown" && fields.every((key) => !preset.settings[key]));
+      (activity == "cooldown" && fields.every((key) => !settings[key]));
     fields.forEach((key, index) => {
       if (index) row.append(":");
       const input = document.createElement("input");
       input.type = "number";
       input.name = key;
-      input.min = activity == "sets" ? "1" : "0";
-      input.required = true;
-      input.value = String(preset.settings[key]).padStart(activity == "sets" ? 1 : 2, "0");
+      input.readOnly = true;
+      input.tabIndex = -1;
+      input.value = String(settings[key] ?? 0).padStart(activity == "sets" ? 1 : 2, "0");
       input.setAttribute("aria-label", key.replace("-", " "));
       row.append(input);
     });
     info.append(row);
   }
-  card.querySelector(".preset-play").setAttribute("aria-label", `Play ${preset.name}`);
-  addRemoveButton(card, preset.name, () => store.removeSaved(preset.id));
-  presets.append(card);
 }
 
-for (const card of presets.querySelectorAll("[data-built-in]")) {
-  const name = card.querySelector("legend").textContent;
-  card.querySelector(".preset-play").setAttribute("aria-label", `Play ${name}`);
-  addRemoveButton(card, name, () => store.hideBuiltIn(card.dataset.builtIn));
+function presetCard(preset, builtIn) {
+  const card = template.content.firstElementChild.cloneNode(true);
+  if (builtIn) card.dataset.builtIn = builtIn;
+  card.querySelector("legend").textContent = preset.name;
+  renderSettings(card.querySelector(".info"), preset.settings);
+  addMenu(card, preset.id, builtIn);
+  return card;
 }
 
+let saved = [];
+let hiddenBuiltIns = [];
 try {
-  const { saved, hiddenBuiltIns } = store.load();
-  for (const card of presets.querySelectorAll("[data-built-in]")) {
-    if (hiddenBuiltIns.includes(card.dataset.builtIn)) card.remove();
-  }
-  for (const preset of saved) showPreset(preset);
+  ({ saved, hiddenBuiltIns } = store.load());
 } catch {
   status.textContent = "Could not load saved presets. Quickstart and built-in presets are still available.";
 }
+for (const card of presets.querySelectorAll("[data-built-in]")) {
+  for (const input of card.querySelectorAll("input")) {
+    input.readOnly = true;
+    input.tabIndex = -1;
+  }
+  const builtIn = card.dataset.builtIn;
+  const id = builtInPresetId(builtIn);
+  const override = saved.find((preset) => preset.id === id);
+  if (hiddenBuiltIns.includes(builtIn)) card.remove();
+  else if (override) card.replaceWith(presetCard(override, builtIn));
+  else addMenu(card, id, builtIn);
+  saved = saved.filter((preset) => preset.id !== id);
+}
+for (const preset of saved) presets.append(presetCard(preset));
 
-document.querySelector("#save-preset").addEventListener("click", savePreset);
+function openEditor(edit = null) {
+  activeEdit = edit;
+  editForm.reset();
+  editError.textContent = "";
+  editTitle.textContent = edit ? "Edit preset" : "New preset";
+  editSubmit.textContent = edit ? "Save changes" : "Save preset";
+  if (edit) {
+    const fields = new FormData(edit.card.querySelector("form"));
+    // Built-ins can omit a field; keep the playback defaults for those fields.
+    const settings = { "rest-seconds": 20, "cooldown-minutes": 0, "cooldown-seconds": 0, ...Object.fromEntries(fields) };
+    for (const [key, value] of Object.entries(settings)) editForm.elements.namedItem(key).value = value;
+    presetName.value = edit.card.querySelector("legend").textContent;
+  } else {
+    editForm.elements.namedItem("cooldown-seconds").value = "00";
+  }
+  editor.showModal();
+}
 
-function savePreset() {
-  if (!quickstart.reportValidity()) return;
-  const name = window.prompt("Name this preset:");
-  if (name === null) return;
-
+document.querySelector("#add-preset").addEventListener("click", () => openEditor());
+editor.querySelector(".cancel-preset-edit").addEventListener("click", () => editor.close());
+editForm.addEventListener("submit", (event) => {
+  event.preventDefault();
   let preset;
   try {
-    preset = store.save(name, new FormData(quickstart));
+    preset = store.save(presetName.value, new FormData(editForm), activeEdit?.id);
   } catch (error) {
-    status.textContent = error instanceof RangeError
+    editError.textContent = error instanceof RangeError
       ? error.message
-      : "Could not save the preset. Browser storage may be unavailable.";
+      : "Could not update the preset. Browser storage may be unavailable.";
     return;
   }
-  showPreset(preset);
-  status.textContent = `Saved ${preset.name}.`;
-}
+  const updated = presetCard(preset, activeEdit?.builtIn);
+  editor.close();
+  if (activeEdit) {
+    activeEdit.card.replaceWith(updated);
+    updated.querySelector(".preset-menu-toggle").focus();
+  } else {
+    presets.append(updated);
+  }
+  status.textContent = `${activeEdit ? "Updated" : "Saved"} ${preset.name}.`;
+});

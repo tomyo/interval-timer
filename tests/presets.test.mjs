@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { PRESETS_KEY, createPresetStore } from "../lib/presets.mjs";
+import { PRESETS_KEY, builtInPresetId, createPresetStore } from "../lib/presets.mjs";
 
 function memoryStorage() {
   const values = new Map();
@@ -40,6 +40,26 @@ test("removing a saved preset identifies it by ID even when names match", () => 
   const second = store.save("Intervals", fields());
   store.removeSaved(first.id);
   assert.deepEqual(createPresetStore(storage).load(), { saved: [second], hiddenBuiltIns: [] });
+});
+
+test("edits replace a saved preset in place and keep its ID", () => {
+  const storage = memoryStorage();
+  const store = createPresetStore(storage);
+  const first = store.save("First", fields());
+  const second = store.save("Second", fields());
+  const edited = store.save("Renamed", fields().set("sets", "4"), first.id);
+  assert.deepEqual(edited, { id: first.id, name: "Renamed", settings: { ...settings, sets: 4 } });
+  assert.deepEqual(createPresetStore(storage).load().saved, [edited, second]);
+});
+
+test("removing an edited built-in hides it and removes its local override", () => {
+  const storage = memoryStorage();
+  const store = createPresetStore(storage);
+  const saved = store.save("Planchas", fields());
+  const override = store.save("My Planchas", fields(), builtInPresetId("planchas"));
+  assert.deepEqual(createPresetStore(storage).load().saved, [saved, override]);
+  store.hideBuiltIn("planchas");
+  assert.deepEqual(createPresetStore(storage).load(), { saved: [saved], hiddenBuiltIns: ["planchas"] });
 });
 
 test("hiding a built-in persists that ID without removing other presets", () => {

@@ -90,48 +90,48 @@
       <h2>Interval Timer</h2>
     </header>
     <main>
-      <form action="/timer/" id="quickstart">
+      <template id="timer-fields">
         <input-repetitions class="timer-input">
           <h4 style="font-weight: 400" title="How many repetitions?">SETS</h4>
-          <button type="button">-</button>
-          <input value="3" type="number" min="1" name="sets" step="1" />
-          <button type="button">+</button>
+          <button type="button" aria-label="Decrease value">-</button>
+          <input value="3" type="number" min="1" name="sets" aria-label="sets" required step="1" />
+          <button type="button" aria-label="Increase value">+</button>
         </input-repetitions>
-        <input-duration class="timer-input" style="display: none">
+        <input-duration class="timer-input" data-full-only>
           <h4 style="font-weight: 400" title="How long to prepare?">PREPARE</h4>
-          <button type="button">-</button>
-          <input value="00" name="preparation-minutes" type="number" min="0" />
+          <button type="button" aria-label="Decrease value">-</button>
+          <input value="00" name="preparation-minutes" aria-label="preparation minutes" required type="number" min="0" />
           <span>:</span>
-          <input value="05" name="preparation-seconds" type="number" min="0" />
-          <button type="button">+</button>
+          <input value="05" name="preparation-seconds" aria-label="preparation seconds" required type="number" min="0" />
+          <button type="button" aria-label="Increase value">+</button>
         </input-duration>
         <input-duration class="timer-input">
           <h4 style="font-weight: 400" title="How long to work?">WORK</h4>
-          <button type="button">-</button>
-          <input value="01" name="work-minutes" type="number" min="0" />
+          <button type="button" aria-label="Decrease value">-</button>
+          <input value="01" name="work-minutes" aria-label="work minutes" required type="number" min="0" />
           <span>:</span>
-          <input value="00" name="work-seconds" type="number" min="0" />
-          <button type="button">+</button>
+          <input value="00" name="work-seconds" aria-label="work seconds" required type="number" min="0" />
+          <button type="button" aria-label="Increase value">+</button>
         </input-duration>
         <input-duration class="timer-input">
           <h4 style="font-weight: 400" title="How long to rest between workouts?">REST</h4>
-          <button type="button">-</button>
-          <input value="00" name="rest-minutes" type="number" min="0" step="1" />
-          <span>:</span><input value="20" name="rest-seconds" type="number" step="1" min="0" />
-          <button type="button">+</button>
+          <button type="button" aria-label="Decrease value">-</button>
+          <input value="00" name="rest-minutes" aria-label="rest minutes" required type="number" min="0" step="1" />
+          <span>:</span><input value="20" name="rest-seconds" aria-label="rest seconds" required type="number" step="1" min="0" />
+          <button type="button" aria-label="Increase value">+</button>
         </input-duration>
-        <input-duration class="timer-input" style="display: none">
+        <input-duration class="timer-input" data-full-only>
           <h4 style="font-weight: 400" title="How long is the final rest time?">COOLDOWN</h4>
-          <button type="button">-</button>
-          <input value="00" name="cooldown-minutes" type="number" min="0" step="1" />
+          <button type="button" aria-label="Decrease value">-</button>
+          <input value="00" name="cooldown-minutes" aria-label="cooldown minutes" required type="number" min="0" step="1" />
           <span>:</span>
-          <input value="10" name="cooldown-seconds" type="number" min="0" step="1" />
-          <button type="button">+</button>
+          <input value="10" name="cooldown-seconds" aria-label="cooldown seconds" required type="number" min="0" step="1" />
+          <button type="button" aria-label="Increase value">+</button>
         </input-duration>
-        <footer>
-          <button type="submit">⚡ START</button>
-          <button id="save-preset" type="button">💾 SAVE</button>
-        </footer>
+      </template>
+      <form action="/timer/" id="quickstart">
+        <div class="timer-fields" data-slim></div>
+        <footer><button type="submit">⚡ START</button></footer>
       </form>
       <section id="presets">
         <svg class="preset-icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -143,7 +143,10 @@
             />
           </symbol>
         </svg>
-        <h2 tabindex="-1">Presets</h2>
+        <div class="presets-heading">
+          <h2 tabindex="-1">Presets</h2>
+          <button id="add-preset" type="button" aria-label="Add preset" aria-haspopup="dialog">+</button>
+        </div>
         <p id="preset-status" role="status"></p>
         <fieldset data-built-in="planchas">
           <legend>Planchas</legend>
@@ -284,6 +287,33 @@
             </div>
           </form>
         </fieldset>
+        <template id="preset-menu">
+          <div class="preset-menu">
+            <button class="preset-menu-toggle" type="button">
+              <svg width="18" height="6" viewBox="0 0 18 6" fill="currentColor" aria-hidden="true">
+                <circle cx="3" cy="3" r="1.8" />
+                <circle cx="9" cy="3" r="1.8" />
+                <circle cx="15" cy="3" r="1.8" />
+              </svg>
+            </button>
+            <div class="preset-menu-options" popover>
+              <button type="button" class="edit-preset">Edit</button>
+              <button type="button" class="remove-preset">Remove</button>
+            </div>
+          </div>
+        </template>
+        <dialog id="preset-editor" aria-labelledby="preset-edit-title">
+          <form>
+            <h3 id="preset-edit-title">Edit preset</h3>
+            <label class="preset-edit-name">Name <input name="preset-name" required autofocus /></label>
+            <div class="timer-fields"></div>
+            <p role="status" class="preset-edit-error"></p>
+            <footer>
+              <button type="button" class="cancel-preset-edit">Cancel</button>
+              <button type="submit">Save preset</button>
+            </footer>
+          </form>
+        </dialog>
         <template id="saved-preset">
           <fieldset>
             <legend></legend>
@@ -323,6 +353,23 @@
         h2 {
           text-transform: uppercase;
           margin: 0;
+        }
+
+        .presets-heading {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+
+        #add-preset {
+          width: 44px;
+          height: 44px;
+          border: 1px solid currentColor;
+          border-radius: 5px;
+          color: inherit;
+          background: transparent;
+          font-size: 1.5rem;
+          cursor: pointer;
         }
 
         .preset-icons {
@@ -392,20 +439,116 @@
               padding: 0;
             }
 
-            .remove-preset {
-              text-decoration: underline;
-              text-underline-offset: 0.2em;
+          }
+        }
+
+        .preset-menu-toggle {
+          display: grid;
+          place-items: center;
+          width: 44px;
+          height: 44px;
+          margin-inline-start: -0.5rem;
+          color: inherit;
+          background: none;
+          border: none;
+          cursor: pointer;
+        }
+
+        .preset-menu-toggle:hover,
+        .preset-menu-toggle[aria-expanded="true"],
+        .preset-menu-options button:hover {
+          background: color-mix(in srgb, currentColor 10%, transparent);
+        }
+
+        .preset-menu-options {
+          position-area: block-end span-inline-end;
+          position-try-fallbacks: flip-block;
+          margin: 0;
+          min-width: 8rem;
+          padding: 0.25rem;
+          border: 1px solid currentColor;
+          border-radius: 5px;
+          background: var(--background-color);
+          color: var(--color);
+          box-shadow: 0 0.25rem 0.75rem #0003;
+
+          button {
+            display: block;
+            width: 100%;
+            min-height: 44px;
+            padding-inline: 0.75rem;
+            text-align: start;
+            font: inherit;
+            color: inherit;
+            background: none;
+            border: none;
+            cursor: pointer;
+          }
+        }
+
+        #preset-editor {
+          width: min(22rem, calc(100% - 2rem));
+          padding: 1rem;
+          border: 1px solid currentColor;
+          border-radius: 5px;
+          background: var(--background-color);
+          color: var(--color);
+
+          &::backdrop {
+            background: #0008;
+          }
+
+          h3 { margin-top: 0; }
+
+          .timer-fields {
+            h4 { margin-block: 0.25rem; }
+            button { margin-inline: 0.4rem; }
+            input { width: 4.5ch; }
+          }
+
+          input {
+            min-height: 36px;
+            border: 1px solid currentColor;
+            border-radius: 4px;
+            padding-inline: 0.35rem;
+          }
+
+          .preset-edit-name input {
+            display: block;
+            width: 100%;
+            margin-block: 0.25rem 0.75rem;
+          }
+
+          footer {
+            display: flex;
+            justify-content: end;
+            gap: 0.5rem;
+
+            button {
+              min-height: 44px;
+              padding-inline: 0.75rem;
+              border: 1px solid currentColor;
+              border-radius: 5px;
+              font: inherit;
+              color: inherit;
+              background: transparent;
+              cursor: pointer;
+            }
+
+            button[type="submit"] {
+              background: #546f7a;
+              color: white;
             }
           }
         }
       }
 
-      #quickstart {
+      .timer-fields {
         display: grid;
         gap: 0.5rem;
         text-align: center;
-        padding-bottom: 1rem;
 
+        &[data-slim] [data-full-only] { display: none; }
         input-duration,
         input-repetitions {
           :first-child {
@@ -432,6 +575,14 @@
           }
         }
 
+      }
+
+      #quickstart {
+        display: grid;
+        gap: 0.5rem;
+        text-align: center;
+        padding-bottom: 1rem;
+
         footer {
           display: flex;
           gap: 0.75rem;
@@ -452,11 +603,7 @@
           border-radius: 5px;
         }
 
-        #save-preset {
-          background-color: transparent;
-          border: 1px solid currentColor;
-          color: inherit;
-        }
+
       }
     </style>
 
