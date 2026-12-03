@@ -204,7 +204,6 @@
           <h2 tabindex="-1">Presets</h2>
           <button id="add-preset" type="button" aria-label="Add preset" aria-haspopup="dialog">+</button>
         </div>
-        <p id="preset-status" role="status"></p>
         <fieldset data-built-in="planchas">
           <legend>
             <button class="preset-menu-toggle" type="button">
@@ -469,13 +468,6 @@
           position: absolute;
           width: 0;
           height: 0;
-        }
-
-        #preset-status {
-          margin: 0;
-          &:empty {
-            position: absolute;
-          }
         }
 
         fieldset {

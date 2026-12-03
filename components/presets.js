@@ -8,7 +8,6 @@ for (const fields of document.querySelectorAll(".timer-fields")) {
 
 const presets = document.querySelector("#presets");
 const heading = presets.querySelector("h2");
-const status = document.querySelector("#preset-status");
 const template = document.querySelector("#saved-preset");
 const menuTemplate = document.querySelector("#preset-menu");
 const editor = document.querySelector("#preset-editor");
@@ -51,12 +50,10 @@ function addMenu(card, id, builtIn) {
     } catch {
       options.hidePopover();
       toggle.focus();
-      status.textContent = "Could not remove the preset. Browser storage may be unavailable.";
       return;
     }
     card.remove();
     heading.focus();
-    status.textContent = `Removed ${name}.`;
   });
   card.append(options);
 }
@@ -100,9 +97,7 @@ let saved = [];
 let hiddenBuiltIns = [];
 try {
   ({ saved, hiddenBuiltIns } = store.load());
-} catch {
-  status.textContent = "Could not load saved presets. Quickstart and built-in presets are still available.";
-}
+} catch {}
 for (const card of presets.querySelectorAll("[data-built-in]")) {
   for (const input of card.querySelectorAll("input")) {
     input.readOnly = true;
@@ -163,5 +158,4 @@ editForm.addEventListener("submit", (event) => {
   } else {
     presets.append(updated);
   }
-  status.textContent = `${activeEdit ? "Updated" : "Saved"} ${preset.name}.`;
 });
