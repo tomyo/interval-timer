@@ -2,6 +2,8 @@
 
 A browser-based interval timer for workouts and other timed routines. Use Quickstart to set your own durations and number of sets, or pick a preset. Then press Play on the timer screen. The timer sounds cues as phases change and when the routine finishes.
 
+To keep a routine, enter a preset name in Quickstart and select **Save**. It appears under Presets without starting the timer. **Remove** deletes a saved routine or hides a built-in preset. Both changes survive reloads in the same browser profile; they are not synced, and clearing this site's browser data restores the built-ins and deletes your saved routines.
+
 ## Run locally
 
 From the repository root, run `make dev` or start the server directly with Python 3:
@@ -22,7 +24,7 @@ A routine can start with preparation, repeats work with rest between sets, and e
 
 ## Automated tests
 
-Run `make test` with Node.js 22 or newer. No npm install, browser, or local server is required. The tests drive playback one second at a time and check phase order, countdown boundaries, set counts, playback controls, and sound requests. They do not check DOM wiring, actual audio output, or browser and device behavior; use the smoke test for those.
+Run `make test` with Node.js 22 or newer. No npm install, browser, or local server is required. The tests check preset persistence and launch URLs. They also drive playback one second at a time to check phase order, countdown boundaries, set counts, playback controls, and sound requests. They do not check DOM wiring, actual audio output, or browser and device behavior; use the smoke test for those.
 
 ## Browser smoke test
 
@@ -30,6 +32,8 @@ Run `make test` with Node.js 22 or newer. No npm install, browser, or local serv
 2. Replay the routine. Check that pause holds the countdown, play resumes it, and Next advances one phase. Open one preset and verify its durations were carried over.
 3. On a phone, check whether the screen stays awake during playback and whether the timer stays accurate after backgrounding and returning. Record the browser and OS; a screen wake lock does not guarantee background execution.
 4. For offline testing, visit the home page online, then load a routine after the service worker takes control. Go offline and reload the same routine URL. Record what works; the worker caches requests as they are made rather than preloading every route.
+
+For preset changes, save a named Quickstart routine with zero preparation and a short work phase. Reload, play it, and verify it starts at work. Go back, remove it and one built-in, then reload again. Both should stay gone; a fresh browser profile should still show the built-in. Verify that Quickstart **Start** still launches without saving.
 
 If edits appear stale locally, try bypassing the service worker in browser developer tools, or unregister it and clear the site's cache.
 

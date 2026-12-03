@@ -129,13 +129,16 @@
           <button type="button">+</button>
         </input-duration>
         <footer>
-          <button>⚡ START</button>
-          <!-- <button>💾 SAVE</button> -->
+          <button type="submit">⚡ START</button>
+          <label for="preset-name">Preset name</label>
+          <input id="preset-name" type="text" maxlength="80" />
+          <button id="save-preset" type="button">💾 SAVE</button>
         </footer>
       </form>
       <section id="presets">
-        <h2>Presets</h2>
-        <fieldset>
+        <h2 tabindex="-1">Presets</h2>
+        <p id="preset-status" role="status"></p>
+        <fieldset data-built-in="planchas">
           <legend>Planchas</legend>
           <form action="/timer/">
             <div class="info">
@@ -181,7 +184,7 @@
           </form>
         </fieldset>
 
-        <fieldset>
+        <fieldset data-built-in="piernas">
           <legend>Piernas</legend>
           <form action="/timer/">
             <div class="info">
@@ -227,7 +230,7 @@
           </form>
         </fieldset>
 
-        <fieldset>
+        <fieldset data-built-in="gluteos">
           <legend>Gluteos</legend>
           <form action="/timer/">
             <div class="info">
@@ -273,7 +276,7 @@
           </form>
         </fieldset>
 
-        <fieldset>
+        <fieldset data-built-in="reto-de-la-confianza">
           <legend>Reto de la confianza</legend>
           <form action="/timer/">
             <div class="info">
@@ -318,6 +321,13 @@
             </button>
           </form>
         </fieldset>
+        <template id="saved-preset">
+          <fieldset>
+            <legend></legend>
+            <p class="preset-summary"></p>
+            <a>Play</a>
+          </fieldset>
+        </template>
       </section>
     </main>
     <style>
@@ -341,9 +351,24 @@
         gap: 1rem;
         padding: 1rem;
 
-        :first-child {
+        h2 {
           text-transform: uppercase;
           margin: 0;
+        }
+
+        #preset-status {
+          margin: 0;
+          &:empty {
+            position: absolute;
+          }
+        }
+
+        .preset-summary {
+          margin: 0.25rem 0;
+        }
+
+        .remove-preset {
+          margin-inline-start: 0.75rem;
         }
 
         fieldset {
@@ -357,6 +382,7 @@
           legend {
             text-transform: uppercase;
             font-weight: bold;
+            overflow-wrap: anywhere;
           }
           form {
             display: flex;
@@ -452,6 +478,7 @@
       }
     </style>
 
+    <script type="module" src="/components/presets.js"></script>
     <script type="module">
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
