@@ -4,6 +4,8 @@ A browser-based interval timer for workouts and other timed routines. Use Quicks
 
 To keep a routine, select the **+** button next to the Presets title (or **Save preset** below Quickstart's Start) and fill in the preset dialog: name, sets, preparation, work, rest, and cooldown. Each preset's title opens its menu, with **Edit** to open the same dialog and change those values in place, or **Remove** — after a confirmation prompt — to delete a saved routine or hide a built-in preset. All of these changes survive reloads in the same browser profile; they are not synced, and clearing this site's browser data restores the built-ins and deletes your saved routines.
 
+The color-theme button at the top right cycles between following your device's setting, forced light, and forced dark. Like presets, the choice is remembered only in this browser profile.
+
 ## Run locally
 
 From the repository root, run `make dev` or start the server directly with Python 3:

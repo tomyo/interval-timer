@@ -5,6 +5,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Interval Timer</title>
+    <script>
+      // Apply a stored theme choice before first paint (see components/theme-toggle.js).
+      try {
+        const preference = localStorage.getItem("theme-preference");
+        if (preference === "light") document.documentElement.dataset.theme = "☀️";
+        else if (preference === "dark") document.documentElement.dataset.theme = "🌑";
+      } catch {}
+    </script>
     <meta name="Description" content="Temporizador de intervalos simple y facil de usar." />
     <!-- Open Graph Meta Tags -->
     <meta property="og:title" content="Interval Timer" />
@@ -94,9 +102,11 @@
     </style>
     <script src="/components/input-repetitions.js" type="module"></script>
     <script src="/components/input-duration.js" type="module"></script>
+    <script src="/components/theme-toggle.js" type="module"></script>
   </head>
   <body>
     <header>
+      <theme-toggle></theme-toggle>
       <h2>Interval Timer</h2>
     </header>
     <main>
@@ -428,8 +438,15 @@
       }
 
       header {
+        position: relative;
         text-align: center;
         overflow: hidden; /* bugfix for h1 margin-top bleading outside the body and causing overflow in the body */
+
+        theme-toggle {
+          position: absolute;
+          inset-block-start: 0.25rem;
+          inset-inline-end: 0.25rem;
+        }
 
         h2 {
           margin-top: 2rem;
