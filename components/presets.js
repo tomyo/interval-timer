@@ -27,7 +27,7 @@ const store = createPresetStore({
 });
 
 function addMenu(card, id, builtIn) {
-  const name = card.querySelector("legend").textContent;
+  const name = card.querySelector("legend").textContent?.trim();
   const options = menuTemplate.content.firstElementChild.cloneNode(true);
   const toggle = card.querySelector(".preset-menu-toggle");
   options.id = `preset-options-${++menuNumber}`;
@@ -70,8 +70,8 @@ function renderSettings(info, settings) {
     row.append(label);
 
     const fields = activity == "sets" ? ["sets"] : [`${activity}-minutes`, `${activity}-seconds`];
-    row.hidden = activity == "preparation" ||
-      (activity == "cooldown" && fields.every((key) => !settings[key]));
+    row.hidden =
+      activity == "preparation" || (activity == "cooldown" && fields.every((key) => !settings[key]));
     fields.forEach((key, index) => {
       if (index) row.append(":");
       const input = document.createElement("input");
@@ -127,7 +127,12 @@ function openEditor(edit = null) {
   if (edit) {
     const fields = new FormData(edit.card.querySelector("form"));
     // Built-ins can omit a field; keep the playback defaults for those fields.
-    const settings = { "rest-seconds": 20, "cooldown-minutes": 0, "cooldown-seconds": 0, ...Object.fromEntries(fields) };
+    const settings = {
+      "rest-seconds": 20,
+      "cooldown-minutes": 0,
+      "cooldown-seconds": 0,
+      ...Object.fromEntries(fields),
+    };
     for (const [key, value] of Object.entries(settings)) editForm.elements.namedItem(key).value = value;
     presetName.value = edit.card.querySelector("legend").textContent;
   } else {
@@ -144,9 +149,10 @@ editForm.addEventListener("submit", (event) => {
   try {
     preset = store.save(presetName.value, new FormData(editForm), activeEdit?.id);
   } catch (error) {
-    editError.textContent = error instanceof RangeError
-      ? error.message
-      : "Could not update the preset. Browser storage may be unavailable.";
+    editError.textContent =
+      error instanceof RangeError
+        ? error.message
+        : "Could not update the preset. Browser storage may be unavailable.";
     return;
   }
   const updated = presetCard(preset, activeEdit?.builtIn);
